@@ -2,7 +2,7 @@ cff-version: 1.2.0
 message: "If you use this software or the 3D Hexagonal Close-Packed (HCP) Harmonic Lattice formulation in academic research, compositions, or derivative works, please cite it using the metadata below."
 title: "HCP Tonnetz: 3D Hexagonal Close-Packed Harmonic Lattice & Polyphonic Synthesizer"
 version: "1.0.0"
-Zenodo:10.5281/zenodo.24704947
+zenodo: 10.5281/zenodo.24704947
 date-released: "2026-11-30"
 authors:
   - family-names: "Crisler"
