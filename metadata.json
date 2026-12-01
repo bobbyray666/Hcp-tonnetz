@@ -1,0 +1,6 @@
+{
+  "name": "HCP Tonnetz",
+  "description": "3D Hexagonal Close-Packed Harmonic Lattice and Polyphonic Web Audio Synthesizer for real-time spatial music theory and voice-leading exploration.",
+  "requestFramePermissions": [],
+  "majorCapabilities": []
+}

@@ -1,0 +1,32 @@
+{
+  "title": "HCP Tonnetz: A Gap-Free 3D Hexagonal Close-Packed (HCP) Crystallographic Harmonic Coordinate System, Parity-Coupled Dialect Engine, and Spatial Audio Instrument",
+  "upload_type": "software",
+  "publication_date": "2026-11-30",
+  "version": "1.0.0",
+  "creators": [
+    {
+      "name": "Crisler, Bobby Ray"
+    }
+  ],
+  "description": "HCP Tonnetz formulates and implements a gap-free 3D Hexagonal Close-Packed (HCP) crystallographic coordinate and harmonic pitch system (toCartesian, hcpNeighbors, MODE_K / pitchSemitones, and centroidToAudioParams), enabling direct geometric navigation across alternating 4-vertex Tetrahedra and 6-vertex Octahedra with smooth common-tone voice leading, parity-coupled harmonic modes, Euclidean arpeggiation, A* voice-leading bridges, microtonal tuning, Web MIDI, and cross-platform PWA execution.",
+  "access_right": "open",
+  "license": "apache-2.0",
+  "keywords": [
+    "HCP Tonnetz",
+    "Hexagonal Close-Packed Lattice",
+    "3D Tonnetz",
+    "Crystallographic Music Theory",
+    "Spatial Audio",
+    "Voice Leading",
+    "Microtonal Tuning",
+    "Web Audio API",
+    "Web MIDI"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "https://github.com/bobbyray666/hcp-tonnetz",
+      "relation": "isSupplementTo",
+      "scheme": "url"
+    }
+  ]
+}

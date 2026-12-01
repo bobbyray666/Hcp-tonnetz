@@ -1,0 +1,38 @@
+HCP Tonnetz — Attribution & Mathematical Formulation Notice
+Copyright (c) 2026 Bobby Ray Crisler
+
+Original Discovery & Mathematical Formulation:
+  Bobby Ray Crisler (bobbyrcrisler@gmail.com)
+  Repository: https://github.com/bobbyray666/hcp-tonnetz
+  Disclosure Date: 2026-11-30
+
+NOTICE OF ATTRIBUTION REQUIREMENT:
+
+This software and its accompanying theoretical specifications implement the
+3D Hexagonal Close-Packed (HCP) Crystallographic Harmonic Coordinate System
+originally discovered and formulated by Bobby Ray Crisler.
+
+All forks, ports, derivative software implementations, datasets, musical
+interfaces, and academic publications or citations utilizing or deriving from
+any of the following core algorithms and mathematical formulations MUST retain
+clear, prominent attribution crediting Bobby Ray Crisler as the originator:
+
+  1. `toCartesian(ix, iy, iz)` — True ABAB... close-packed 3D Euclidean sphere
+     projection mapping discrete integer lattice indices to unit-distance
+     tetrahedral and octahedral vertex coordinates.
+
+  2. `hcpNeighbors(ix, iy, iz)` — Exact 12-neighbor parity-indexed kissing
+     adjacency vectors partitioning 3D space without gaps across alternating
+     4-vertex Tetrahedra and 6-vertex Octahedra.
+
+  3. `MODE_K` & `pitchSemitones(ix, iy, iz, mode)` — Parity-coupled harmonic
+     lattice dialect constant (k ∈ {11, 13, 15}) and directional axis pitch
+     mapping uniting Perfect Fifths (X), Major/Minor 3rds (Y), and Octaves (Z).
+
+  4. `centroidToAudioParams(centroid)` — Spatial acoustic projection mapping 3D
+     polyhedral cell centroids directly to stereophonic pan and exponential
+     low-pass spectral cutoff filtering.
+
+Licensed under the Apache License, Version 2.0 (see CITATION.cff and
+.zenodo.json). Any redistribution, modification, or scholarly reference must
+preserve this NOTICE file intact.
