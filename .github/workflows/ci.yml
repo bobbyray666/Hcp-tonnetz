@@ -1,0 +1,79 @@
+name: CI Build & Test
+
+on:
+  push:
+    branches:
+      - main
+      - master
+  pull_request:
+    branches:
+      - main
+      - master
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: Typecheck, Lint, Test & Build
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Validate CITATION.cff and .zenodo.json
+        run: |
+          bun -e '
+            const fs = require("node:fs");
+            JSON.parse(fs.readFileSync(".zenodo.json", "utf8"));
+            const cff = Bun.YAML.parse(fs.readFileSync("CITATION.cff", "utf8"));
+            if (!cff || !cff["cff-version"] || !cff.title) {
+              throw new Error("Invalid CITATION.cff metadata");
+            }
+            console.log("Metadata validation passed:", cff.title);
+          '
+
+      - name: TypeScript check
+        run: bun run typecheck
+
+      - name: ESLint check
+        run: bun run lint
+
+      - name: Run unit test suite
+        run: bun test lib/*.test.ts
+
+      - name: Build Next.js production bundle (standalone)
+        env:
+          NODE_ENV: production
+          NEXT_TELEMETRY_DISABLED: "1"
+        run: bun run build
+
+      - name: Verify Next.js static export build (GitHub Pages)
+        env:
+          NODE_ENV: production
+          NEXT_OUTPUT: export
+          NEXT_TELEMETRY_DISABLED: "1"
+        run: |
+          rm -rf .next out
+          bun run build
+          test -f out/index.html
+          rm -rf out .next

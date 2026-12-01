@@ -1553,7 +1553,12 @@ export default function StudioDrawer({
                 </span>
               </button>
               <a
-                href="/hcp-tonnetz-notebooklm.md"
+                href={`${
+                  process.env.NEXT_PUBLIC_BASE_PATH?.trim() &&
+                  process.env.NEXT_PUBLIC_BASE_PATH.trim() !== '/'
+                    ? `/${process.env.NEXT_PUBLIC_BASE_PATH.trim().replace(/^\/+|\/+$/g, '')}`
+                    : ''
+                }/hcp-tonnetz-notebooklm.md`}
                 download="hcp-tonnetz-notebooklm.md"
                 className="w-full inline-flex items-center justify-between gap-2 px-2.5 py-2 rounded-md bg-indigo-500/15 hover:bg-indigo-500/25 border border-indigo-400/30 text-indigo-100 transition-colors"
               >

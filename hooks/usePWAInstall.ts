@@ -80,7 +80,12 @@ export function usePWAInstall() {
     if (typeof window === 'undefined') return;
 
     if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('/sw.js').catch(() => {
+      const rawBase = process.env.NEXT_PUBLIC_BASE_PATH?.trim() ?? '';
+      const basePath =
+        rawBase && rawBase !== '/'
+          ? `/${rawBase.replace(/^\/+|\/+$/g, '')}`
+          : '';
+      navigator.serviceWorker.register(`${basePath}/sw.js`).catch(() => {
         // Service worker registration may be deferred on insecure contexts
       });
     }

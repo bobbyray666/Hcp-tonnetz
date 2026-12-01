@@ -1,20 +1,28 @@
 import type { Metadata, Viewport } from 'next';
-import { JetBrains_Mono, Plus_Jakarta_Sans } from 'next/font/google';
+import localFont from 'next/font/local';
 import './globals.css';
 
-const plusJakartaSans = Plus_Jakarta_Sans({
-  subsets: ['latin'],
-  weight: ['400', '500', '600', '700'],
+const plusJakartaSans = localFont({
+  src: './fonts/plus-jakarta-sans-latin.woff2',
+  weight: '400 700',
+  style: 'normal',
   variable: '--font-sans-loaded',
   display: 'swap',
 });
 
-const jetBrainsMono = JetBrains_Mono({
-  subsets: ['latin'],
-  weight: ['400', '500', '600', '700'],
+const jetBrainsMono = localFont({
+  src: './fonts/jetbrains-mono-latin.woff2',
+  weight: '400 700',
+  style: 'normal',
   variable: '--font-mono-loaded',
   display: 'swap',
 });
+
+const rawBasePath = process.env.NEXT_PUBLIC_BASE_PATH?.trim() ?? '';
+const basePath =
+  rawBasePath && rawBasePath !== '/'
+    ? `/${rawBasePath.replace(/^\/+|\/+$/g, '')}`
+    : '';
 
 export const viewport: Viewport = {
   width: 'device-width',
@@ -36,10 +44,10 @@ export const metadata: Metadata = {
   },
   icons: {
     icon: [
-      { url: '/icon.svg', type: 'image/svg+xml' },
-      { url: '/pwa-192x192.png', sizes: '192x192', type: 'image/png' },
+      { url: `${basePath}/icon.svg`, type: 'image/svg+xml' },
+      { url: `${basePath}/pwa-192x192.png`, sizes: '192x192', type: 'image/png' },
     ],
-    apple: [{ url: '/apple-touch-icon.png', sizes: '180x180', type: 'image/png' }],
+    apple: [{ url: `${basePath}/apple-touch-icon.png`, sizes: '180x180', type: 'image/png' }],
   },
   openGraph: {
     title: 'HCP Tonnetz — 3D Harmonic Lattice & Polyphonic Synthesizer',
