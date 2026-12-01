@@ -30,7 +30,7 @@ jobs:
         run: bun run lint
 
       - name: Test
-        run: bunx --bun tsx --test lib/*.test.ts
+        run: bun test lib/*.test.ts
 
       - name: Build
         run: bun run build
