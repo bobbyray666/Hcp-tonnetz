@@ -55,7 +55,8 @@ This audit reviewed the entire **HCP Tonnetz** web application, including Next.j
 3. Loaded `http://localhost:3000` in headless Chromium (`playwright-cli`) and confirmed `0` console errors and `0` console warnings across initial load, watermarked PNG snapshot capture, and clean-graph Zen mode.
 
 ### 2. Automated Unit & Integrity Suite (`npx --yes tsx --test lib/*.test.ts`)
-- **41/41** tests pass, including `lib/watermark.test.ts`:
+- The **41/41** result below is a historical result recorded when this walkthrough was written; it is not a claim that the suite was rerun for the current research corrections. Re-run the command against the current commit before citing a current pass count.
+- At the time of that recorded run, the suite included `lib/watermark.test.ts`:
   - Verifies deterministic `hcp-wm1-*` provenance signatures fail verification if exported chord/tempo/step data is altered.
   - Verifies JSON exports sanitize invalid `NaN` / out-of-range values and embed a valid `WatermarkRecord`.
   - Verifies Standard MIDI (`.mid`) Track 0 embeds `0xFF 0x02` copyright notice at byte 22 followed by the signed `0xFF 0x01` watermark text meta-event.
