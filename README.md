@@ -142,7 +142,9 @@ public/       Icons, PWA assets, service worker, and supporting media/documentat
 
 ## Mathematical and Research Documentation
 
-See [DISCOVERY_DISCLOSURE.md](DISCOVERY_DISCLOSURE.md) for the formal HCP coordinate definitions, parity formulations, unit-distance proofs, tetrahedral/octahedral partitioning discussion, pitch-axis invariants, and spatial audio projection.
+See [DISCOVERY_DISCLOSURE.md](DISCOVERY_DISCLOSURE.md) for the HCP coordinate definitions, parity formulation, unit-distance derivation, local tetrahedral/octahedral cell construction, pitch mapping, spatial audio projection, verification scope, and open mathematical questions.
+
+**Research status:** The current code and tests provide a computational model and finite regression checks. A global gap-free, non-overlapping tetrahedral–octahedral tiling theorem, broad novelty claims, and comparative superiority claims are not asserted as established results; they require independent proof and literature review.
 
 See [walkthrough.md](walkthrough.md) for the repository security audit and verification report.
 
