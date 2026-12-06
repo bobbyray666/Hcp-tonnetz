@@ -2,7 +2,6 @@ cff-version: 1.2.0
 message: "If you use this software or the 3D Hexagonal Close-Packed (HCP) Harmonic Lattice formulation in academic research, compositions, or derivative works, please cite it using the metadata below."
 title: "HCP Tonnetz: 3D Hexagonal Close-Packed Harmonic Lattice & Polyphonic Synthesizer"
 version: "1.0.0"
-zenodo: 10.5281/zenodo.24704947
 date-released: "2026-11-30"
 authors:
   - family-names: "Crisler"
@@ -21,8 +20,8 @@ keywords:
   - "web audio"
   - "microtonality"
 abstract: >-
-  HCP Tonnetz introduces a gap-free 3D Hexagonal Close-Packed (HCP) crystallographic harmonic
-  coordinate system (toCartesian, hcpNeighbors, MODE_K / pitchSemitones) partitioning musical pitch
-  space into alternating 4-vertex Tetrahedra and 6-vertex Octahedra, paired with a spatial acoustic
-  projection (centroidToAudioParams), algorithmic voice-leading solver, and cross-platform Web Audio
-  and Web MIDI instrument.
+  HCP Tonnetz is a software research prototype that maps integer coordinates to a 3D HCP-based
+  lattice, applies parity-dependent pitch mapping, constructs local tetrahedral and octahedral
+  candidate cells, and provides spatial audio projection, algorithmic voice-leading tools, and a
+  cross-platform Web Audio and Web MIDI instrument. Global space-partition and novelty claims remain
+  open for independent mathematical proof and literature review.
