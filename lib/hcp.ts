@@ -140,16 +140,34 @@ export interface AdjacentCellOption {
 }
 
 // ============================================================================
-// Exact HCP Geometry & Pitch Functions (Parity Math Preserved Verbatim)
+// Exact HCP Geometry & Pitch Functions
 // ============================================================================
+
+/** Return the canonical parity bit for any safe integer, including negatives. */
+function parity01(value: number): number {
+  return ((value % 2) + 2) % 2;
+}
+
+function assertSafeIntegerCoordinate(value: number, name: string): void {
+  if (!Number.isSafeInteger(value)) {
+    throw new RangeError(`${name} must be a safe integer coordinate`);
+  }
+}
+
+function assertLatticeCoordinates(ix: number, iy: number, iz: number): void {
+  assertSafeIntegerCoordinate(ix, 'ix');
+  assertSafeIntegerCoordinate(iy, 'iy');
+  assertSafeIntegerCoordinate(iz, 'iz');
+}
 
 export function hcpNeighbors(
   ix: number,
   iy: number,
   iz: number
 ): [number, number, number][] {
-  const s = (iy + iz) & 1;
-  const pz = iz & 1;
+  assertLatticeCoordinates(ix, iy, iz);
+  const s = (parity01(iy) + parity01(iz)) % 2;
+  const pz = parity01(iz);
   const offsets: [number, number, number][] = [
     [-1, 0, 0],
     [1, 0, 0],
@@ -171,8 +189,11 @@ export function toCartesian(
   iy: number,
   iz: number
 ): [number, number, number] {
-  const x = ix + 0.5 * ((iy + iz) & 1);
-  const y = (Math.sqrt(3) / 2) * iy + (Math.sqrt(3) / 6) * (iz & 1);
+  assertLatticeCoordinates(ix, iy, iz);
+  const s = (parity01(iy) + parity01(iz)) % 2;
+  const pz = parity01(iz);
+  const x = ix + 0.5 * s;
+  const y = (Math.sqrt(3) / 2) * iy + (Math.sqrt(3) / 6) * pz;
   const z = Math.sqrt(2 / 3) * iz;
   return [x, y, z];
 }
@@ -183,10 +204,11 @@ export function pitchSemitones(
   iz: number,
   mode: HarmonicMode = 'diatonic'
 ): number {
-  const s = (iy + iz) & 1;
-  const pz = iz & 1;
+  assertLatticeCoordinates(ix, iy, iz);
+  const s = (parity01(iy) + parity01(iz)) % 2;
+  const pz = parity01(iz);
   const k = MODE_K[mode];
-  return 7 * ix + (7 * s + iy + k * pz) / 2 + 12 * (iz >> 1);
+  return 7 * ix + (7 * s + iy + k * pz) / 2 + 12 * Math.floor(iz / 2);
 }
 
 // ============================================================================
