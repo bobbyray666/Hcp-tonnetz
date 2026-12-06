@@ -208,7 +208,19 @@ export function pitchSemitones(
   const s = (parity01(iy) + parity01(iz)) % 2;
   const pz = parity01(iz);
   const k = MODE_K[mode];
-  return 7 * ix + (7 * s + iy + k * pz) / 2 + 12 * Math.floor(iz / 2);
+  const numerator = 7 * s + iy + k * pz;
+  const fifths = 7 * ix;
+  const octaves = 12 * Math.floor(iz / 2);
+  if (!Number.isSafeInteger(numerator) || numerator % 2 !== 0 ||
+      !Number.isSafeInteger(fifths) || !Number.isSafeInteger(octaves)) {
+    throw new RangeError('pitch calculation exceeds the safe integer arithmetic domain');
+  }
+  const partial = fifths + numerator / 2;
+  const result = partial + octaves;
+  if (!Number.isSafeInteger(partial) || !Number.isSafeInteger(result)) {
+    throw new RangeError('pitch result exceeds the safe integer range');
+  }
+  return result;
 }
 
 // ============================================================================
