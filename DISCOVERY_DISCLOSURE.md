@@ -1,6 +1,6 @@
-# Formal Discovery Disclosure & Mathematical Proofs
+# HCP Tonnetz: Mathematical Formulation, Verification Scope, and Open Questions
 
-**Title:** HCP Tonnetz: A Gap-Free 3D Hexagonal Close-Packed (HCP) Crystallographic Harmonic Coordinate System, Parity-Coupled Dialect Engine, and Spatial Audio Instrument  
+**Title:** HCP Tonnetz: A 3D HCP-Based Harmonic Coordinate Model and Spatial Audio Instrument  
 **Discoverer & Author:** Bobby Ray Crisler (`bobbyrcrisler@gmail.com`)  
 **Disclosure Date:** 2026-11-30  
 **Canonical Repository:** <https://github.com/bobbyray666/hcp-tonnetz>  
@@ -9,13 +9,13 @@
 
 ---
 
-## 1. Formal Discovery Claim
+## 1. Scope and Research Statement
 
-This document formally records the original mathematical discovery, crystallographic-musical isomorphism, and software reference implementation of the **3D Hexagonal Close-Packed (HCP) Tonnetz** by **Bobby Ray Crisler**, publicly disclosed on **2026-11-30**.
+This document records the mathematical definitions, software implementation, testable properties, and open proof obligations for the HCP Tonnetz project by Bobby Ray Crisler. The repository contains a 3D coordinate model based on HCP-style layer offsets, a parity-dependent pitch mapping, cell-construction and adjacency routines, and an interactive musical application.
 
-Classical 2D Tonnetz graphs (Euler, Riemann, Cohn) embed triadic harmony on a flat triangular plane ($p6m$), forcing octave equivalence by identification on a torus or losing polyhedral dimensionality for four-, five-, and six-voice harmony. Simple cubic 3D lattices fail to tessellate isotropically with uniform interval steps, and Face-Centered Cubic (FCC) extensions lack alternating mirror-symmetric layer coupling.
+The coordinate formulas and implementation are presented as a research model for independent examination. This disclosure does not assert priority over all related work, a proven crystallographic-musical isomorphism, or a completed global space-filling theorem. Comparisons with classical Tonnetz models and other 3D lattices require a documented literature review before they can support novelty or superiority claims.
 
-**Core Discovery:** By indexing discrete integer coordinates $(i_x, i_y, i_z) \in \mathbb{Z}^3$ onto a unit-spacing **Hexagonal Close-Packed (HCP)** sphere packing via `toCartesian` and `hcpNeighbors`, and coupling vertical $A$-$B$ layer parity $p_z = i_z \bmod 2$ through an odd harmonic constant $k \in \{11, 13, 15\}$ in `pitchSemitones`, 3D musical space partitions **gap-free** into alternating **4-vertex Tetrahedra** (four-note seventh/sixth chords) and **6-vertex Octahedra** (five- and six-note extended jazz, quartal, and polychordal voicings), with exact unit Euclidean separation between all 12 harmonically adjacent neighbors per vertex.
+**Central model:** Integer coordinates $(i_x, i_y, i_z)$ are mapped to Cartesian positions by `toCartesian`; `hcpNeighbors` returns twelve candidate nearest-neighbor offsets; and `pitchSemitones` maps coordinates to integer semitone positions using layer parity and a selected odd constant $k \in \{11, 13, 15\}$. The implementation also constructs tetrahedral and octahedral candidate cells from mutually adjacent vertices. Whether the full construction yields a globally complete, non-overlapping tetrahedral–octahedral tessellation is an open proof obligation, not a conclusion established by the current adjacency routine.
 
 ---
 
@@ -28,7 +28,7 @@ For $(i_x, i_y, i_z) \in \mathbb{Z}^3$, define:
 $$
 s = (i_y + i_z) \bmod 2 \in \{0, 1\}, \qquad p_z = i_z \bmod 2 \in \{0, 1\}
 $$
-(implemented via bitwise `(iy + iz) & 1` and `iz & 1`, which produce non-negative $\{0,1\}$ residues for all signed 32-bit integers).
+(implemented with normalized modulo arithmetic in the current TypeScript reference code. Inputs to the coordinate and pitch functions must be JavaScript safe integers. Cartesian coordinates use IEEE-754 floating-point arithmetic, so numerical distance checks should report an explicit coordinate range and tolerance.)
 
 ---
 
@@ -81,13 +81,19 @@ Let $v' = (i_x + \Delta x, i_y + \Delta y, i_z + \Delta z)$, with parities $s' =
 
 ---
 
-### 2.3 Theorem 2 — Gap-Free Tetrahedral–Octahedral Space Partitioning
-In the standard 3D Euclidean HCP honeycomb of unit sphere packing:
-1. Every triangular face of three mutually unit-distant vertices forms a regular equilateral triangle of side $1$.
-2. Across any triangular face, sphere packing admits **only two** regular deltahedral cavities of unit edge length:
-   - A **4-vertex Regular Tetrahedron** (4 triangular faces, dihedral angle $\arccos(1/3) \approx 70.53^\circ$), or
-   - A **6-vertex Regular Octahedron** (8 triangular faces, dihedral angle $\arccos(-1/3) \approx 109.47^\circ$).
-3. Because $70.53^\circ + 109.47^\circ = 180^\circ$ (and $2 \cdot 70.53^\circ + 2 \cdot 109.47^\circ = 360^\circ$ around every interior edge), alternating Tetrahedra and Octahedra tile $\mathbb{R}^3$ with **zero gaps and zero overlaps** (implemented constructively by `getAdjacentCells` in `lib/hcp.ts`). $\blacksquare$
+### 2.3 Local Tetrahedral and Octahedral Cell Construction — Verified Scope
+
+The implementation defines a candidate cell by selecting four or six lattice vertices and deriving its edges and triangular faces from pairwise neighbor relationships. For the canonical starting tetrahedron, the current tests check four vertices, six edges, and four triangular faces. For octahedral cells reached in the tested local neighborhood, the tests check six vertices, twelve edges, and eight triangular faces.
+
+These are finite, implementation-level checks. They do **not** establish that:
+1. every triangular face in the infinite lattice has exactly the claimed neighboring cell or cells;
+2. all generated cells form a face-to-face complex without duplicate interiors;
+3. the union of all generated cells covers all of $\mathbb{R}^3$; or
+4. no overlaps or uncovered regions occur globally.
+
+The regular tetrahedron and regular octahedron dihedral angles are approximately $70.5288^\circ$ and $109.4712^\circ$, respectively. Their sum is $180^\circ$, and two of each sum to $360^\circ$. These angle identities are consistent with the tetrahedral–octahedral honeycomb, but angle sums alone are not a proof that this particular coordinate enumeration realizes a complete tiling. A global result requires a separate proof of cell incidence, edge neighborhoods, and coverage, or a rigorous computational certificate over a mathematically justified fundamental domain.
+
+Accordingly, `getAdjacentCells` is described here as a local candidate-cell adjacency procedure, not as a constructive proof of a global space partition.
 
 ---
 
@@ -101,7 +107,7 @@ $$
 P(i_x, i_y, i_z, k) = 7\, i_x + \frac{7s + i_y + k\, p_z}{2} + 12 \left\lfloor \frac{i_z}{2} \right\rfloor
 $$
 
-**Proof of Exact Integrality for All $(i_x, i_y, i_z) \in \mathbb{Z}^3$:**
+**Mathematical integrality:**
 Consider the numerator $N = 7s + i_y + k\, p_z$. Modulo $2$:
 - Since $7 \equiv 1 \pmod{2}$ and $k \in \{11, 13, 15\}$ is always **odd** ($k \equiv 1 \pmod{2}$):
   $$N \equiv s + i_y + p_z \pmod{2}.$$
@@ -113,7 +119,7 @@ Hence $N$ is **always an even integer**, guaranteeing $P(i_x, i_y, i_z, k) \in \
 1. **Perfect Fifth Axis ($X$):** $P(i_x + 1, i_y, i_z, k) - P(i_x, i_y, i_z, k) = +7$ semitones.
 2. **Thirds / Chromatic Axis ($Y$):**
    - Double step ($\Delta i_y = +2$): $s$ is unchanged, giving $+1$ semitone (chromatic neighbor).
-   - Single step ($\Delta i_y = +1$): $s$ flips between $0$ and $1$, yielding alternating intervals of $+4$ semitones (Major 3rd) and $-3$ / $+3$ semitones modulo octave when combined with fifth edges—embedding full Major/Minor triads and 7th chords inside single Tetrahedra.
+   - Single step ($\\Delta i_y = +1$): $s$ flips between $0$ and $1$, yielding a signed semitone change of $+4$ when $s=0$ and $-3$ when $s=1$ (equivalently, a pitch-class displacement of $+9$ modulo 12 in the latter case).
    - Example on the canonical starting tetrahedron $T_0 = \{(0,0,0), (0,0,1), (0,1,0), (1,0,0)\}$ relative to $C_4$ (MIDI 60):
      - `diatonic (k=11)`: $\{0, 9, 4, 7\} \equiv \{C_4, E_4, G_4, A_4\} = \mathbf{Am7}$.
      - `jazz (k=13)`: $\{0, 10, 4, 7\} \equiv \{C_4, E_4, G_4, Bb_4\} = \mathbf{C7}$.
@@ -135,7 +141,11 @@ This couples geometric motion directly to psychoacoustic space: moving along fif
 
 ---
 
-## 3. Verification & Provenance
-- **Reference Implementation:** `lib/hcp.ts`, `lib/algorithms.ts`, `lib/tuning.ts`, `lib/midiExport.ts`, `lib/recorder.ts`.
-- **Empirical Verification Suite:** Unit-tested via `node:test` (`lib/hcp.test.ts`, `lib/algorithms.test.ts`, `lib/chordSpectrum.test.ts`, `lib/worldFeatures.test.ts`) confirming exact unit edge distances, 12-neighbor symmetry, `Am7`/`C7`/`Cmaj7` origin proofs, connected Tet/Oct transitions, and Standard MIDI File output.
-- **Software Provenance:** Released under Apache-2.0 with mandatory attribution under `NOTICE`, `CITATION.cff`, `.zenodo.json`, SMF Track 0 Copyright Notice (`0xFF 0x02`), and root JSON export metadata.
+## 3. Verification Status, Limitations, and Provenance
+
+- **Reference implementation:** `lib/hcp.ts`, `lib/algorithms.ts`, `lib/tuning.ts`, `lib/midiExport.ts`, and `lib/recorder.ts`.
+- **Regression coverage:** `lib/hcp.test.ts` checks the canonical cell, neighbor distances, neighbor reciprocity over a finite signed coordinate grid, pitch examples, local cell adjacency, and parity behavior for negative and greater-than-32-bit safe integers. Other test files cover additional application algorithms and exports.
+- **What the tests establish:** Results are limited to the explicit test inputs, tolerances, and code paths. They do not constitute independent peer review, prove novelty, or prove a global tessellation.
+- **Reproduction:** Run `npx --yes tsx --test lib/*.test.ts` from the repository root. Record the command, runtime versions, complete pass/fail output, and commit SHA for any reported result. No new test-pass count is claimed by this document.
+- **Open mathematical work:** Provide a rigorous proof or counterexample for global face incidence and space coverage; characterize all candidate cells; prove the adjacency relation is symmetric over its stated domain; and document the numerical coordinate range used for floating-point geometric tests.
+- **Software provenance:** The repository includes Apache-2.0 licensing and attribution metadata. The Zenodo DOI previously listed in `CITATION.cff` is omitted until its registration and target record are independently confirmed.
