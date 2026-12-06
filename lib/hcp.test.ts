@@ -92,6 +92,7 @@ test('parity and octave folding work for negative and greater-than-32-bit safe i
   assert.throws(() => hcpNeighbors(0.5, 0, 0), RangeError);
   assert.throws(() => toCartesian(0, Number.NaN, 0), RangeError);
   assert.throws(() => pitchSemitones(0, 0, Number.POSITIVE_INFINITY), RangeError);
+  assert.throws(() => pitchSemitones(Number.MAX_SAFE_INTEGER, 0, 0), RangeError);
 });
 
 test('pitchSemitones produces exact diatonic, jazz, and maj7 chords on initial tetrahedron', () => {
