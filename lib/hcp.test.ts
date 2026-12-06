@@ -69,6 +69,31 @@ test('hcpNeighbors returns 12 unit-distance neighbors for every parity combinati
   }
 });
 
+test('HCP neighbor offsets are unique, unit length, and reciprocal over a signed coordinate grid', () => {
+  for (let ix = -3; ix <= 3; ix++) for (let iy = -3; iy <= 3; iy++) for (let iz = -3; iz <= 3; iz++) {
+    const offsets = hcpNeighbors(ix, iy, iz);
+    assert.equal(offsets.length, 12);
+    assert.equal(new Set(offsets.map((o) => o.join(','))).size, 12);
+    const origin = toCartesian(ix, iy, iz);
+    for (const [dx, dy, dz] of offsets) {
+      const next = [ix + dx, iy + dy, iz + dz] as const;
+      assert.ok(Math.abs(dist3(origin, toCartesian(...next)) - 1) < 1e-9);
+      assert.ok(hcpNeighbors(...next).some(([rx, ry, rz]) => rx === -dx && ry === -dy && rz === -dz));
+    }
+  }
+});
+
+test('parity and octave folding work for negative and greater-than-32-bit safe integers', () => {
+  const positive = 2 ** 32 + 1, negative = -(2 ** 32) - 1;
+  assert.deepEqual(hcpNeighbors(0, 0, positive), hcpNeighbors(0, 0, 1));
+  assert.deepEqual(hcpNeighbors(0, 0, negative), hcpNeighbors(0, 0, -1));
+  assert.deepEqual(toCartesian(0, 0, positive).slice(0, 2), toCartesian(0, 0, 1).slice(0, 2));
+  for (const iz of [positive, negative]) assert.equal(pitchSemitones(0, 0, iz, 'diatonic'), 12 * Math.floor(iz / 2) + 9);
+  assert.throws(() => hcpNeighbors(0.5, 0, 0), RangeError);
+  assert.throws(() => toCartesian(0, Number.NaN, 0), RangeError);
+  assert.throws(() => pitchSemitones(0, 0, Number.POSITIVE_INFINITY), RangeError);
+});
+
 test('pitchSemitones produces exact diatonic, jazz, and maj7 chords on initial tetrahedron', () => {
   const start = createInitialCell();
 
