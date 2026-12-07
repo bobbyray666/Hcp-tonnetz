@@ -8,7 +8,11 @@ test('HCP Peano traversal visits every default lattice node exactly once', () =>
   const traversal = buildHcpPeanoTraversal(DEFAULT_BOUNDS);
 
   assert.equal(traversal.coordinates.length, graph.nodes.length);
-  assert.equal(traversal.stats.nodeCount, graph.nodes.length);\n  // Deterministic baseline for the repository's default 5x5x3 lattice.\n  assert.equal(traversal.stats.adjacentTransitions, 69);\n  assert.equal(traversal.stats.forcedJumps, 5);\n  assert.ok(Math.abs(traversal.stats.adjacencyRatio - 69 / 74) < 1e-12);
+  assert.equal(traversal.stats.nodeCount, graph.nodes.length);
+  // Deterministic baseline for the repository's default 5x5x3 lattice.
+  assert.equal(traversal.stats.adjacentTransitions, 69);
+  assert.equal(traversal.stats.forcedJumps, 5);
+  assert.ok(Math.abs(traversal.stats.adjacencyRatio - 69 / 74) < 1e-12);
   assert.equal(new Set(traversal.keys).size, graph.nodes.length);
   assert.deepEqual(
     [...traversal.keys].sort(),
