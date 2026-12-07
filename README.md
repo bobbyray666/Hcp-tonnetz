@@ -19,7 +19,7 @@ HCP Tonnetz is an interactive web instrument that maps harmonic structures onto 
 - Crystal, warm, bright, bass, atmospheric, and custom synth presets
 - Euclidean arpeggiator and vertex-level note plucking
 - Full chord-spectrum exploration and spectrum sweeps
-- A* voice-leading bridge finder
+- Peano-guided traversal ordering for the finite HCP node lattice, with adjacency and jump metrics\n- A* voice-leading bridge finder
 - Negative-harmony mirror and cadence progression builder
 - Built-in song sequencer across jazz, rap, electronic, and other genres
 - Scale overlays, interval vectors, octave transposition, and lattice-size controls
@@ -89,7 +89,7 @@ The unit and integrity tests are stored alongside implementation modules in `lib
 npx --yes tsx --test lib/*.test.ts
 ```
 
-The suite covers HCP geometry, harmonic algorithms, MIDI parsing/export, chord spectra, recorders, platform detection, song data, world features, and provenance watermarking.
+The suite covers HCP geometry and Peano-guided traversal, harmonic algorithms, MIDI parsing/export, chord spectra, recorders, platform detection, song data, world features, and provenance watermarking.
 
 ## Linting
 
@@ -144,7 +144,7 @@ public/       Icons, PWA assets, service worker, and supporting media/documentat
 
 See [DISCOVERY_DISCLOSURE.md](DISCOVERY_DISCLOSURE.md) for the HCP coordinate definitions, parity formulation, unit-distance derivation, local tetrahedral/octahedral cell construction, pitch mapping, spatial audio projection, verification scope, and open mathematical questions.
 
-**Research status:** The current code and tests provide a computational model and finite regression checks. A global gap-free, non-overlapping tetrahedral–octahedral tiling theorem, broad novelty claims, and comparative superiority claims are not asserted as established results; they require independent proof and literature review.
+**Peano traversal:** `lib/hcp-peano.ts` adds a deterministic, discrete traversal over the existing HCP lattice. It uses a stagger-aware 2D coordinate address and a recursive ternary serpentine rank to guide a graph walk that prefers unvisited HCP nearest neighbors. The result visits each finite in-bounds lattice node exactly once and reports adjacent-transition ratio, forced jumps, and Euclidean step lengths. This is a Peano-inspired discrete ordering—not a claim that the finite HCP lattice is an exact continuous Peano curve or that the ordering is globally optimal.\n\n**Research status:** The current code and tests provide a computational model and finite regression checks. A global gap-free, non-overlapping tetrahedral–octahedral tiling theorem, broad novelty claims, and comparative superiority claims are not asserted as established results; they require independent proof and literature review.
 
 See [walkthrough.md](walkthrough.md) for the repository security audit and verification report.
 
