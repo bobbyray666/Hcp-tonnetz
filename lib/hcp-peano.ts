@@ -126,7 +126,7 @@ export function buildHcpPeanoTraversal(
   }));
   ranked.sort(compareRankedNodes);
 
-  const nodeByKey = new Map(ranked.map((node) => [node.key, node]));
+  const nodeByKey = new Map<string, RankedNode>(ranked.map((node) => [node.key, node] as const));
   const neighborKeys = new Map<string, string[]>();
   for (const node of ranked) {
     const [ix, iy, iz] = node.coord;
