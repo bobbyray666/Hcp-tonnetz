@@ -1,14 +1,13 @@
 {
-  "title": "HCP Tonnetz: A Gap-Free 3D Hexagonal Close-Packed (HCP) Crystallographic Harmonic Coordinate System, Parity-Coupled Dialect Engine, and Spatial Audio Instrument",
+  "title": "HCP Tonnetz: A 3D HCP-Based Harmonic Coordinate Model and Spatial Audio Instrument",
   "upload_type": "software",
-  "publication_date": "2026-11-30",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "creators": [
     {
       "name": "Crisler, Bobby Ray"
     }
   ],
-  "description": "HCP Tonnetz formulates and implements a gap-free 3D Hexagonal Close-Packed (HCP) crystallographic coordinate and harmonic pitch system (toCartesian, hcpNeighbors, MODE_K / pitchSemitones, and centroidToAudioParams), enabling direct geometric navigation across alternating 4-vertex Tetrahedra and 6-vertex Octahedra with smooth common-tone voice leading, parity-coupled harmonic modes, Euclidean arpeggiation, A* voice-leading bridges, microtonal tuning, Web MIDI, and cross-platform PWA execution.",
+  "description": "Bobby Ray Crisler’s HCP Tonnetz maps pitch onto an ABAB hexagonal close-packed lattice using a parity-dependent formula and implements the model as an interactive spatial instrument. The software constructs local tetrahedral and octahedral cells, supports moves between face-sharing octahedra, and provides spatial audio and Web MIDI. Gollin’s 1998 three-dimensional Tonnetz uses face-centered cubic geometry and represents seventh chords as tetrahedra. The mathematical disclosure describes this overlap, the HCP pitch mapping, and the open questions of global space coverage and research priority.",
   "access_right": "open",
   "license": "apache-2.0",
   "keywords": [
