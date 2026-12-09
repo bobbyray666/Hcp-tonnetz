@@ -17,6 +17,12 @@ The coordinate formulas and implementation are presented as a research model for
 
 **Central model:** Integer coordinates $(i_x, i_y, i_z)$ are mapped to Cartesian positions by `toCartesian`; `hcpNeighbors` returns twelve candidate nearest-neighbor offsets; and `pitchSemitones` maps coordinates to integer semitone positions using layer parity and a selected odd constant $k \in \{11, 13, 15\}$. The implementation also constructs tetrahedral and octahedral candidate cells from mutually adjacent vertices. Whether the full construction yields a globally complete, non-overlapping tetrahedral–octahedral tessellation is an open proof obligation, not a conclusion established by the current adjacency routine.
 
+### Prior work on three-dimensional Tonnetze
+
+Edward Gollin’s three-dimensional Tonnetz uses a face-centered cubic lattice and assigns pitch-class steps of 4, 7, and 10 semitones along its generating axes. His example for the set class `[0258]` represents dominant and half-diminished seventh chords as tetrahedra. It includes C–E–G–B♭, the same chord produced by the canonical starting cell in HCP Tonnetz’s jazz mode. Gollin also cites earlier three-dimensional treatments by Vogel and by Lindley and Turner-Smith, both from 1993. [Edward Gollin, “Some Aspects of Three-Dimensional ‘Tonnetze,’” *Journal of Music Theory* 42, no. 2 (1998), 195–206, especially p. 205, notes 6–7](https://www.jstor.org/stable/843873).
+
+Bobby Ray Crisler’s HCP Tonnetz uses ABAB hexagonal close-packed layers and the pitch formula in §2.4. The formula combines row and layer parity with a selectable mode constant to produce a semitone position. For example, one positive row step alternates between +4 and −3 semitones as parity changes. The shared C7 example illustrates musical overlap between the two constructions. Priority for the specific HCP construction remains an open literature question.
+
 ---
 
 ## 2. Canonical Formulations & Mathematical Proofs

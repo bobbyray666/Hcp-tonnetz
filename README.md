@@ -2,7 +2,7 @@
 
 **3D Hexagonal Close-Packed Harmonic Lattice, Spatial Synthesizer, and Music Theory Studio**
 
-HCP Tonnetz is an interactive web instrument that maps harmonic structures onto a 3D Hexagonal Close-Packed lattice. Tetrahedral and octahedral cells represent live chord voicings, with spatial audio, Web MIDI, recording, voice-leading tools, ear training, tuning systems, and downloadable exports.
+Bobby Ray Crisler’s HCP Tonnetz maps pitch onto an ABAB hexagonal close-packed lattice using a parity-dependent formula and implements the model as an interactive spatial instrument. Tetrahedral and octahedral cells represent live chord voicings, with spatial audio, Web MIDI, recording, voice-leading tools, ear training, tuning systems, and downloadable exports.
 
 **Author:** Bobby Ray Crisler  
 **Canonical repository:** https://github.com/bobbyray666/hcp-tonnetz  
@@ -153,6 +153,8 @@ public/       Icons, PWA assets, service worker, and supporting media/documentat
 ## Mathematical and Research Documentation
 
 See [DISCOVERY_DISCLOSURE.md](DISCOVERY_DISCLOSURE.md) for the HCP coordinate definitions, parity formulation, unit-distance derivation, local tetrahedral/octahedral cell construction, pitch mapping, spatial audio projection, verification scope, and open mathematical questions.
+
+Edward Gollin’s 1998 three-dimensional Tonnetz uses a face-centered cubic lattice and tetrahedra for seventh chords. The [prior work comparison](DISCOVERY_DISCLOSURE.md#prior-work-on-three-dimensional-tonnetze) explains the overlap and how the lattice and pitch mapping differ.
 
 **Research status:** The current code and tests provide a computational model and finite regression checks. A global gap-free, non-overlapping tetrahedral–octahedral tiling theorem, broad novelty claims, and comparative superiority claims are not asserted as established results; they require independent proof and literature review.
 
