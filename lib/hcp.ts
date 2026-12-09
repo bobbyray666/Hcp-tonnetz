@@ -184,6 +184,7 @@ export function hcpNeighbors(
   return offsets;
 }
 
+/** Absolute position for rendering. Use cartesianDisplacement for local geometry. */
 export function toCartesian(
   ix: number,
   iy: number,
@@ -196,6 +197,24 @@ export function toCartesian(
   const y = (Math.sqrt(3) / 2) * iy + (Math.sqrt(3) / 6) * pz;
   const z = Math.sqrt(2 / 3) * iz;
   return [x, y, z];
+}
+
+/** Evaluate the difference of the original Cartesian map before rounding positions. */
+export function cartesianDisplacement(
+  from: LatticeCoord,
+  to: LatticeCoord
+): CartesianCoord {
+  assertLatticeCoordinates(...from);
+  assertLatticeCoordinates(...to);
+  const fromLayer = parity01(from[2]);
+  const toLayer = parity01(to[2]);
+  const fromParity = (parity01(from[1]) + fromLayer) % 2;
+  const toParity = (parity01(to[1]) + toLayer) % 2;
+  return [
+    (to[0] - from[0]) + 0.5 * (toParity - fromParity),
+    (Math.sqrt(3) / 2) * (to[1] - from[1]) + (Math.sqrt(3) / 6) * (toLayer - fromLayer),
+    Math.sqrt(2 / 3) * (to[2] - from[2]),
+  ];
 }
 
 export function pitchSemitones(
@@ -271,18 +290,22 @@ export function areNeighbors(a: LatticeCoord, b: LatticeCoord): boolean {
   return false;
 }
 
-export function computeCentroid(vertices: readonly LatticeCoord[]): CartesianCoord {
+function averageCartesian(vertices: readonly CartesianCoord[]): CartesianCoord {
   let sx = 0;
   let sy = 0;
   let sz = 0;
   for (let i = 0; i < vertices.length; i++) {
-    const [x, y, z] = toCartesian(vertices[i][0], vertices[i][1], vertices[i][2]);
+    const [x, y, z] = vertices[i];
     sx += x;
     sy += y;
     sz += z;
   }
   const n = vertices.length || 1;
   return [sx / n, sy / n, sz / n];
+}
+
+export function computeCentroid(vertices: readonly LatticeCoord[]): CartesianCoord {
+  return averageCartesian(vertices.map((vertex) => toCartesian(...vertex)));
 }
 
 /**
@@ -326,7 +349,8 @@ export function createCell(rawVertices: readonly LatticeCoord[]): HcpCell {
   const type: CellType = vertices.length === 4 ? 'tetrahedron' : 'octahedron';
   const id = `${type === 'tetrahedron' ? 'T' : 'O'}:${vertices.map(coordKey).join('|')}`;
   const centroid = computeCentroid(vertices);
-  const cartesianVerts = vertices.map((v) => toCartesian(v[0], v[1], v[2]));
+  const relativeVerts = vertices.map((vertex) => cartesianDisplacement(vertices[0], vertex));
+  const relativeCentroid = averageCartesian(relativeVerts);
 
   // Build adjacency table among vertices to find all edges & triangular faces
   const n = vertices.length;
@@ -349,7 +373,7 @@ export function createCell(rawVertices: readonly LatticeCoord[]): HcpCell {
       if (!adj[i][j]) continue;
       for (let k = j + 1; k < n; k++) {
         if (adj[i][k] && adj[j][k]) {
-          faces.push(orientFaceOutward([i, j, k], cartesianVerts, centroid));
+          faces.push(orientFaceOutward([i, j, k], relativeVerts, relativeCentroid));
         }
       }
     }
@@ -457,76 +481,45 @@ export function getAdjacentCells(
   const results = new Map<string, HcpCell>();
   const currentKeys = new Set(cell.vertices.map(coordKey));
 
-  if (cell.type === 'tetrahedron') {
-    // 4 triangular faces: each 3-vertex subset F with opposite 4th vertex d
-    for (let oppIdx = 0; oppIdx < 4; oppIdx++) {
-      const d = cell.vertices[oppIdx];
-      const dKey = coordKey(d);
-      const faceVerts = cell.vertices.filter((_, idx) => idx !== oppIdx);
-      const [a, b, c] = faceVerts;
+  for (const [i0, i1, i2] of cell.faces) {
+    const a = cell.vertices[i0];
+    const b = cell.vertices[i1];
+    const c = cell.vertices[i2];
 
-      // 1. Check if all 3 vertices share another common neighbor d' != d in the HCP lattice
-      const sharedAllThree = commonNeighbors([a, b, c]).filter(
-        (v) => coordKey(v) !== dKey
-      );
-
-      if (sharedAllThree.length > 0) {
-        for (const dPrime of sharedAllThree) {
-          if (inBounds(dPrime, bounds)) {
-            const adjTet = createCell([a, b, c, dPrime]);
-            results.set(adjTet.id, adjTet);
-          }
-        }
-        continue;
-      }
-
-      // 2. Otherwise, find the 3 vertices outside the cell forming the opposite
-      //    triangular face of the adjacent 6-vertex Octahedron:
-      //    each new vertex is a common neighbor of two vertices of F,
-      //    and the 3 new vertices are mutually neighbors.
-      const cAB = commonNeighbors([a, b]).filter(
-        (v) => !currentKeys.has(coordKey(v)) && inBounds(v, bounds)
-      );
-      const cBC = commonNeighbors([b, c]).filter(
-        (v) => !currentKeys.has(coordKey(v)) && inBounds(v, bounds)
-      );
-      const cCA = commonNeighbors([c, a]).filter(
-        (v) => !currentKeys.has(coordKey(v)) && inBounds(v, bounds)
-      );
-
-      for (const p of cAB) {
-        const pKey = coordKey(p);
-        for (const q of cBC) {
-          const qKey = coordKey(q);
-          if (qKey === pKey || !areNeighbors(p, q)) continue;
-          for (const r of cCA) {
-            const rKey = coordKey(r);
-            if (rKey === pKey || rKey === qKey) continue;
-            if (areNeighbors(p, r) && areNeighbors(q, r)) {
-              const adjOct = createCell([a, b, c, p, q, r]);
-              if (adjOct.faces.length === 8) {
-                results.set(adjOct.id, adjOct);
-              }
-            }
-          }
+    // A fourth vertex touching all three face vertices completes a tetrahedron.
+    const tetrahedronApexes = commonNeighbors([a, b, c]).filter(
+      (vertex) => !currentKeys.has(coordKey(vertex))
+    );
+    if (tetrahedronApexes.length > 0) {
+      for (const apex of tetrahedronApexes) {
+        if (inBounds(apex, bounds)) {
+          const tetrahedron = createCell([a, b, c, apex]);
+          results.set(tetrahedron.id, tetrahedron);
         }
       }
+      continue;
     }
-  } else {
-    // 6-vertex Octahedron: find all 8 triangular faces (3-subsets mutually neighbors)
-    // and for each face find the unique outside common neighbor -> adjacent Tetrahedron.
-    for (const [i0, i1, i2] of cell.faces) {
-      const a = cell.vertices[i0];
-      const b = cell.vertices[i1];
-      const c = cell.vertices[i2];
 
-      const outsideCommon = commonNeighbors([a, b, c]).filter(
-        (v) => !currentKeys.has(coordKey(v)) && inBounds(v, bounds)
+    // The opposite triangle of an octahedron has one vertex touching each
+    // pair on the shared face. Each such vertex misses the third face vertex.
+    const oppositeCandidates = (first: LatticeCoord, second: LatticeCoord, third: LatticeCoord) =>
+      commonNeighbors([first, second]).filter(
+        (vertex) => !currentKeys.has(coordKey(vertex)) && inBounds(vertex, bounds)
+          && !areNeighbors(vertex, third)
       );
 
-      for (const w of outsideCommon) {
-        const adjTet = createCell([a, b, c, w]);
-        results.set(adjTet.id, adjTet);
+    const acrossAB = oppositeCandidates(a, b, c);
+    const acrossBC = oppositeCandidates(b, c, a);
+    const acrossCA = oppositeCandidates(c, a, b);
+    for (const p of acrossAB) {
+      for (const q of acrossBC) {
+        if (!areNeighbors(p, q)) continue;
+        for (const r of acrossCA) {
+          if (areNeighbors(p, r) && areNeighbors(q, r)) {
+            const octahedron = createCell([a, b, c, p, q, r]);
+            results.set(octahedron.id, octahedron);
+          }
+        }
       }
     }
   }

@@ -4,6 +4,8 @@ import {
   MODE_K,
   hcpNeighbors,
   toCartesian,
+  cartesianDisplacement,
+  createCell,
   pitchSemitones,
   createInitialCell,
   getAdjacentCells,
@@ -14,6 +16,7 @@ import {
   pickNextWalkCell,
   DEFAULT_BOUNDS,
   inBounds,
+  type LatticeCoord,
 } from './hcp';
 
 function dist3(
@@ -178,15 +181,35 @@ test('cell adjacency traversal finds exact adjacent tetrahedron and octahedra wi
       `Adjacency must be symmetric for ${neighborCell.id}`
     );
 
-    // For octahedron, every adjacent cell must be a tetrahedron
     if (neighborCell.type === 'octahedron') {
-      assert.ok(
-        backNeighbors.every((c) => c.type === 'tetrahedron'),
-        'Every neighbor of an octahedron must be a tetrahedron'
-      );
       assert.ok(backNeighbors.length >= 1 && backNeighbors.length <= 8);
     }
   }
+});
+
+test('octahedra sharing a triangular face are adjacent in both directions', () => {
+  const face: LatticeCoord[] = [[0, 1, 0], [0, 2, 0], [1, 2, 0]];
+  const above = createCell([...face, [0, 1, 1], [0, 2, 1], [1, 1, 1]]);
+  const below = createCell([...face, [0, 1, -1], [0, 2, -1], [1, 1, -1]]);
+
+  assert.ok(getAdjacentCells(above).some((cell) => cell.id === below.id));
+  assert.ok(getAdjacentCells(below).some((cell) => cell.id === above.id));
+  assert.ok(
+    getAdjacentCells(above, { ...DEFAULT_BOUNDS, izMin: 0 }).every((cell) => cell.id !== below.id)
+  );
+});
+
+test('local displacement and face winding survive large coordinate translations', () => {
+  const row = 2 ** 52;
+  const first: LatticeCoord = [0, row, 0];
+  const second: LatticeCoord = [0, row + 1, 0];
+  assert.ok(Math.abs(Math.hypot(...cartesianDisplacement(first, second)) - 1) < 1e-12);
+
+  const original = createInitialCell();
+  const translated = createCell(
+    original.vertices.map(([x, y, z]) => [x + row, y + row, z + row])
+  );
+  assert.deepEqual(translated.faces, original.faces);
 });
 
 test('lattice graph builds 75 nodes in [-2,2] x [-2,2] x [-1,1] with unit edges', () => {

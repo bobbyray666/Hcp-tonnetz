@@ -93,7 +93,7 @@ These are finite, implementation-level checks. They do **not** establish that:
 
 The regular tetrahedron and regular octahedron dihedral angles are approximately $70.5288^\circ$ and $109.4712^\circ$, respectively. Their sum is $180^\circ$, and two of each sum to $360^\circ$. These angle identities are consistent with the tetrahedral–octahedral honeycomb, but angle sums alone are not a proof that this particular coordinate enumeration realizes a complete tiling. A global result requires a separate proof of cell incidence, edge neighborhoods, and coverage, or a rigorous computational certificate over a mathematically justified fundamental domain.
 
-Accordingly, `getAdjacentCells` is described here as a local candidate-cell adjacency procedure, not as a constructive proof of a global space partition.
+`getAdjacentCells` applies the same face-based search to both cell types, including direct moves between face-sharing octahedra. Local face orientation uses `cartesianDisplacement`, which evaluates $\Phi(v')-\Phi(v)$ from index differences and parity changes before rounding the Cartesian components. The absolute coordinates returned by `toCartesian` still have floating-point resolution limits. Global space coverage remains an open proof obligation.
 
 ---
 
@@ -126,6 +126,8 @@ Hence $N$ is **always an even integer**, guaranteeing $P(i_x, i_y, i_z, k) \in \
      - `maj7 (k=15)`: $\{0, 11, 4, 7\} \equiv \{C_4, E_4, G_4, B_4\} = \mathbf{Cmaj7}$.
 3. **Pure Octave Stacking Axis ($Z$):**
    $P(i_x, i_y, i_z + 2, k) - P(i_x, i_y, i_z, k) = 12 \big(\lfloor \frac{i_z + 2}{2} \rfloor - \lfloor \frac{i_z}{2} \rfloor\big) = +12$ semitones (exact octave invariance across stacked HCP layers). $\blacksquare$
+
+**Pitch-class periods.** For the current pitch map, the primitive Cartesian translations along $(1,0,0)$, $(1/2,\sqrt{3}/2,0)$, and $(0,0,2\sqrt{2/3})$ shift the pitch by 7, 4, and 12 semitones, respectively. The pitch-class-preserving translations satisfy $7a+4b\equiv0\pmod{12}$, where $a$ and $b$ are the integer coefficients of the first two translations. This subgroup has index 12 because 7 is invertible modulo 12. The two HCP sites per primitive translation cell give a 24-site quotient. A subgroup of these periods gives an integer multiple of 24 sites.
 
 ---
 

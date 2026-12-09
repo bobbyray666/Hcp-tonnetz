@@ -8,6 +8,16 @@ HCP Tonnetz is an interactive web instrument that maps harmonic structures onto 
 **Canonical repository:** https://github.com/bobbyray666/hcp-tonnetz  
 **License:** Apache-2.0 — see [NOTICE](NOTICE), [CITATION.cff](CITATION.cff), and [DISCOVERY_DISCLOSURE.md](DISCOVERY_DISCLOSURE.md)
 
+## What changed and why
+
+- **Cell navigation.** Two octahedra can share a triangular face in this HCP lattice. The old rule looked only for a tetrahedron on the other side of an octahedron's face, which hid some valid direct moves. The traversal now checks every face for both cell types using the original nearest-neighbor offsets. It checks a shared triangle for a fourth vertex to complete a tetrahedron, or a second triangle to complete an octahedron.
+- **Local geometry.** Cell face orientation now uses relative displacements computed from lattice-index differences and parity changes. Subtracting already-rounded absolute positions can lose the difference between nearby points at large indices. `toCartesian` continues to provide absolute floating-point positions for rendering. Use `cartesianDisplacement(from, to)` to measure local distances.
+- **GitHub Pages.** One workflow publishes the Next.js static export. The duplicate Jekyll template could send a different artifact to the same site. The Next.js workflow reads the actual site base path from GitHub Pages so assets resolve on both project URLs and root-domain sites. In the repository's **Settings → Pages**, select **GitHub Actions** as the source. The December 6 automatic runs stopped before any job started. A later manual CI run passed on the same revision, and the original startup cause remains unconfirmed.
+
+Bobby Ray Crisler's original HCP coordinate map, nearest-neighbor offsets, and harmonic mapping define the model. The pitch formula remains `7*ix + (7*s + iy + k*pz)/2 + 12*floor(iz/2)`, with `s = (iy + iz) mod 2`, `pz = iz mod 2`, and `k = 11, 13, or 15` for the three modes. The [mathematical disclosure](DISCOVERY_DISCLOSURE.md) gives the Cartesian formula and its derivation.
+
+Run `bun test lib/hcp.test.ts` to check reciprocal octahedron navigation, bounds, and the large-coordinate geometry case.
+
 ## Features
 
 - Interactive 3D HCP lattice rendered with Three.js
@@ -145,6 +155,8 @@ public/       Icons, PWA assets, service worker, and supporting media/documentat
 See [DISCOVERY_DISCLOSURE.md](DISCOVERY_DISCLOSURE.md) for the HCP coordinate definitions, parity formulation, unit-distance derivation, local tetrahedral/octahedral cell construction, pitch mapping, spatial audio projection, verification scope, and open mathematical questions.
 
 **Research status:** The current code and tests provide a computational model and finite regression checks. A global gap-free, non-overlapping tetrahedral–octahedral tiling theorem, broad novelty claims, and comparative superiority claims are not asserted as established results; they require independent proof and literature review.
+
+For the current pitch map, the smallest repeating block under translations that preserve pitch class contains 24 lattice sites. In a separate comparison on the default 75-site grid, the [Peano research traversal](https://github.com/bobbyray666/Hcp-tonnetz/tree/41f102995ea889a72004912acee3665d746a4cf5) took 69 nearest-neighbor steps out of 74, and a back-and-forth traversal took 74 out of 74. Those counts measure consecutive nearest-neighbor moves on that grid.
 
 See [walkthrough.md](walkthrough.md) for the repository security audit and verification report.
 
