@@ -72,6 +72,13 @@ npm run dev
 
 No Gemini API key or server-side secret is required by the application itself.
 
+## npm Core Package
+
+The [`hcp-tonnetz` package](packages/core/README.md) provides HCP lattice geometry,
+cell and chord analysis, pitch mapping, and musical tuning for JavaScript and
+TypeScript projects. Build and install the npm tarball from a checkout using
+the package README.
+
 ## Production Build
 
 ```bash

@@ -61,6 +61,25 @@ jobs:
       - name: Run unit test suite
         run: bun test lib/*.test.ts
 
+      - name: Verify install from npm tarball
+        working-directory: packages/core
+        run: |
+          npm ci
+          package_dir="$PWD"
+          tarball=$(npm pack --silent)
+          cd "$(mktemp -d)"
+          npm install --offline --no-audit --no-fund "$package_dir/$tarball"
+          cmp "$package_dir/../../NOTICE" node_modules/hcp-tonnetz/NOTICE
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import { hcpNeighbors, pitchSemitones } from 'hcp-tonnetz';
+          import { midiToTunedFrequency } from 'hcp-tonnetz/tuning';
+
+          assert.equal(hcpNeighbors(0, 0, 0).length, 12);
+          assert.equal(pitchSemitones(1, 0, 0), 7);
+          assert.equal(midiToTunedFrequency(69), 440);
+          JS
+
       - name: Build Next.js production bundle (standalone)
         env:
           NODE_ENV: production

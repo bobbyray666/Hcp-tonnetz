@@ -1,0 +1,39 @@
+{
+  "name": "hcp-tonnetz",
+  "version": "0.1.0",
+  "description": "Hexagonal close-packed lattice geometry, harmonic pitch mapping, and musical tuning",
+  "type": "module",
+  "types": "./dist/hcp.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/hcp.d.ts",
+      "import": "./dist/hcp.js"
+    },
+    "./tuning": {
+      "types": "./dist/tuning.d.ts",
+      "import": "./dist/tuning.js"
+    }
+  },
+  "files": [
+    "dist/hcp.js",
+    "dist/hcp.d.ts",
+    "dist/tuning.js",
+    "dist/tuning.d.ts",
+    "NOTICE"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "prepack": "npm run build && node --input-type=module -e \"import { copyFileSync } from 'node:fs'; copyFileSync('../../NOTICE', 'NOTICE');\""
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/bobbyray666/Hcp-tonnetz.git",
+    "directory": "packages/core"
+  },
+  "keywords": ["hcp", "tonnetz", "music-theory", "lattice", "tuning"],
+  "author": "Bobby Ray Crisler",
+  "license": "Apache-2.0",
+  "devDependencies": {
+    "typescript": "5.9.3"
+  }
+}

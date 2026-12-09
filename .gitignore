@@ -2,6 +2,9 @@ node_modules/
 .next/
 out/
 coverage/
+/packages/core/dist/
+/packages/core/*.tgz
+/packages/core/NOTICE
 .DS_Store
 *.log
 .env*
