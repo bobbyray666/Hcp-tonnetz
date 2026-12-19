@@ -40,8 +40,8 @@ jobs:
         with:
           node-version: "22"
 
-      - name: Dependency security audit (high and critical)
-        run: bun audit --audit-level=high
+      - name: Dependency security audit (all severities)
+        run: bun audit
 
       - name: Install dependencies
         run: bun install --frozen-lockfile
