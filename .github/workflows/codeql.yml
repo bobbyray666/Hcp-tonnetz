@@ -11,13 +11,9 @@
 #
 name: "CodeQL Advanced"
 
+# Automatic triggers temporarily paused for startup-failure diagnosis.
 on:
-  push:
-    branches: [ "main" ]
-  pull_request:
-    branches: [ "main" ]
-  schedule:
-    - cron: '18 3 * * 5'
+  workflow_dispatch:
 
 jobs:
   analyze:
