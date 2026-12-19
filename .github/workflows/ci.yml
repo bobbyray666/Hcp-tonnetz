@@ -43,11 +43,11 @@ jobs:
 
       - name: Generate candidate dependency remediation
         run: |
-          bun -e 'const fs = require("node:fs"); const p = JSON.parse(fs.readFileSync("package.json", "utf8")); p.dependencies.postcss = "^8.5.18"; p.overrides = {...p.overrides, postcss: "^8.5.18", tar: "^8.0.2"}; fs.writeFileSync("package.json", JSON.stringify(p, null, 2) + "\n");'
+          bun -e 'const fs = require("node:fs"); const p = JSON.parse(fs.readFileSync("package.json", "utf8")); p.dependencies.postcss = "^8.5.18"; p.overrides = {...p.overrides, postcss: "^8.5.18", tar: "^8.0.2", "@opentelemetry/core": "^2.8.0", glob: "^14.0.6", minimatch: "^11.0.10", "postcss-selector-parser": "^6.1.5", uuid: "^11.1.1"}; fs.writeFileSync("package.json", JSON.stringify(p, null, 2) + "\n");'
           bun install --lockfile-only --ignore-scripts
           git diff -- package.json bun.lock
 
-      - name: Dependency security audit (high and critical)
+      - name: Dependency security audit (all severities)
         run: bun audit
 
       - name: Install dependencies
