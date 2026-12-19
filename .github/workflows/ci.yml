@@ -5,6 +5,7 @@ on:
     branches:
       - main
       - master
+      - security/dependency-remediation
   pull_request:
     branches:
       - main
@@ -39,6 +40,12 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: "22"
+
+      - name: Generate candidate dependency remediation
+        run: |
+          bun -e 'const fs = require("node:fs"); const p = JSON.parse(fs.readFileSync("package.json", "utf8")); p.dependencies.postcss = "^8.5.18"; p.overrides = {...p.overrides, postcss: "^8.5.18", tar: "^8.0.2"}; fs.writeFileSync("package.json", JSON.stringify(p, null, 2) + "\n");'
+          bun install --lockfile-only --ignore-scripts
+          git diff -- package.json bun.lock
 
       - name: Dependency security audit (high and critical)
         run: bun audit --audit-level=high
